@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesin Kasir Online</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .item { margin-bottom: 10px; }
+        input { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; width: 100%; margin-top: 10px; }
+        button:hover { background: #218838; }
+        #total, #kembalian { font-weight: bold; margin-top: 10px; }
+        #items-list { margin-top: 20px; }
+        .item-entry { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>kasir JDM</h1>
+        
+        <div class="item">
+            <input type="text" id="item-name" placeholder="Nama item">
+            <input type="number" id="item-price" placeholder="Harga per item (Rp)">
+            <input type="number" id="item-quantity" placeholder="Jumlah">
+            <button onclick="addItem()">Tambah Item</button>
+        </div>
+        
+        <div id="items-list"></div>
+        
+        <div id="total">Total: Rp0.00</div>
+        
+        <input type="number" id="payment" placeholder="Jumlah pembayaran (Rp)">
+        <button onclick="calculateChange()">Hitung Kembalian</button>
+        
+        <div id="kembalian"></div>
+        
+        <button onclick="reset()">Reset</button>
+    </div>
+
+    <script>
+        let total = 0;
+        let items = [];
+
+        function addItem() {
+            const name = document.getElementById('item-name').value;
+            const price = parseFloat(document.getElementById('item-price').value);
+            const quantity = parseInt(document.getElementById('item-quantity').value);
+            
+            if (name && !isNaN(price) && !isNaN(quantity) && price > 0 && quantity > 0) {
+                const subtotal = price * quantity;
+                total += subtotal;
+                items.push({ name, price, quantity, subtotal });
+                updateItemsList();
+                updateTotal();
+                
+                // Clear inputs
+                document.getElementById('item-name').value = '';
+                document.getElementById('item-price').value = '';
+                document.getElementById('item-quantity').value = '';
+            } else {
+                alert('Masukkan data yang valid!');
+            }
+        }
+
+        function updateItemsList() {
+            const list = document.getElementById('items-list');
+            list.innerHTML = '<h3>Daftar Item:</h3>';
+            items.forEach(item => {
+                list.innerHTML += `<div class="item-entry">${item.name} - Rp${item.price} x ${item.quantity} = Rp${item.subtotal.toFixed(2)}</div>`;
+            });
+        }
+
+        function updateTotal() {
+            document.getElementById('total').textContent = `Total: Rp${total.toFixed(2)}`;
+        }
+
+        function calculateChange() {
+            const payment = parseFloat(document.getElementById('payment').value);
+            if (!isNaN(payment) && payment >= total) {
+                const change = payment - total;
+                document.getElementById('kembalian').textContent = `Kembalian: Rp${change.toFixed(2)}`;
+            } else {
+                alert('Pembayaran kurang atau tidak valid!');
+            }
+        }
+
+        function reset() {
+            total = 0;
+            items = [];
+            document.getElementById('items-list').innerHTML = '';
+            document.getElementById('total').textContent = 'Total: Rp0.00';
+            document.getElementById('kembalian').textContent = '';
+            document.getElementById('payment').value = '';
+        }
+    </script>
+</body>
+</html>
